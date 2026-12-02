@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# Full-size original photos (the website uses the resized copies in public/images)
+/images/
+*.log
