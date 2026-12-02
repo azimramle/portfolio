@@ -3,6 +3,7 @@
 import { projectData, projectUrl, coverFrame } from './projects.js';
 import { carouselHTML, initCarousels, probe, mountCarousel } from './gallery.js';
 import { certificates } from './certificates.js';
+import { BASE, withBase } from './base.js';
 import { WEB3FORMS_KEY, CONTACT_EMAIL } from './contact-config.js';
 
 // Turn every <div data-carousel="name"> placeholder into a slideshow
@@ -80,7 +81,7 @@ export function loadPhotos(root = document) {
         slot.classList.add('has-photo');
       };
       img.onerror = () => tryNext(i + 1);
-      img.src = `/images/${name}.${PHOTO_EXTENSIONS[i]}?v=${PHOTO_LOAD_ID}`;
+      img.src = `${BASE}images/${name}.${PHOTO_EXTENSIONS[i]}?v=${PHOTO_LOAD_ID}`;
     };
     tryNext(0);
   });
@@ -153,7 +154,7 @@ function initProjectsGrid() {
   function renderProjects(filter = 'All') {
     const items = projectData.filter(p => filter === 'All' || p.type === filter);
     count.textContent = `Showing ${items.length} of ${projectData.length}`;
-    grid.innerHTML = items.map(projectCard).join('');
+    grid.innerHTML = withBase(items.map(projectCard).join(''));
     loadPhotos(grid);
     popIn(grid);
   }

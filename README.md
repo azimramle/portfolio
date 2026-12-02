@@ -33,4 +33,4 @@ Double-click `Start-Portfolio.cmd`, or open this folder in a terminal and run `n
 
 ## Publishing on GitHub Pages
 
-The repository is named `azimramle.github.io`, so the site lives at https://azimramle.github.io/. Every push to `main` rebuilds and publishes it automatically (`.github/workflows/deploy.yml`). `scripts/copy-pages.mjs` gives every page its own `index.html` so addresses like `/about` work directly.
+The repository is `azimramle/portfolio`, so the site lives at https://azimramle.github.io/portfolio/ (set in `vite.config.js`; `src/base.js` adds `/portfolio/` to every link). Every push to `main` rebuilds and publishes it automatically (`.github/workflows/deploy.yml`). `scripts/copy-pages.mjs` gives every page its own `index.html` so addresses like `/about` work directly.

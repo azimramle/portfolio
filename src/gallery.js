@@ -1,3 +1,4 @@
+import { BASE } from './base.js';
 // ==========================================================
 // Photo slideshows (carousels) and a full-screen photo viewer.
 //
@@ -21,7 +22,7 @@ export function probe(base) {
     let i = 0;
     const next = () => {
       if (i >= EXT.length) return resolve(null);
-      const url = `/images/${base}.${EXT[i++]}?v=${LOAD_ID}`;
+      const url = `${BASE}images/${base}.${EXT[i++]}?v=${LOAD_ID}`;
       const img = new Image();
       img.onload = () => resolve(url);
       img.onerror = next;

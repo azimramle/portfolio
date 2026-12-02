@@ -1,3 +1,4 @@
+import { pageUrl, withBase } from './base.js';
 // ==========================================================
 // Separate pages for each part of the portfolio.
 // /about, /education, /skills, /projects, /qualities and /contact reuse the
@@ -21,9 +22,9 @@ export const sectionPages = ['about', 'education', 'skills', 'projects', 'qualit
 // Old links like /#projects now go to /projects
 export function redirectOldHash(path) {
   const id = location.hash.slice(1);
-  if (path === '/' && id === 'achievements') { location.replace('/achievements'); return null; }
+  if (path === '/' && id === 'achievements') { location.replace(pageUrl('achievements')); return null; }
   if (path === '/' && sectionPages.includes(id)) {
-    history.replaceState(null, '', '/' + id);
+    history.replaceState(null, '', pageUrl(id));
     return id;
   }
   return null;
@@ -56,11 +57,11 @@ export function setupSectionPage(id) {
   if (h2) { const h1 = document.createElement('h1'); h1.className = h2.className; h1.innerHTML = h2.innerHTML; h2.replaceWith(h1); }
 
   // Breadcrumb: Home / This page
-  wrap.insertAdjacentHTML('afterbegin', `
+  wrap.insertAdjacentHTML('afterbegin', withBase(`
     <nav class="breadcrumb section-crumb" aria-label="Breadcrumb">
       <ol><li><a href="/">Home</a></li><li><span aria-current="page">${info.title}</span></li></ol>
-    </nav>`);
-  wrap.insertAdjacentHTML('beforeend', pagerHTML(id));
+    </nav>`));
+  wrap.insertAdjacentHTML('beforeend', withBase(pagerHTML(id)));
 
   section.classList.add('is-visible');
 }
@@ -71,8 +72,8 @@ export function setupHome() {
   // An old #section link clicked while already on home: open that page instead
   window.addEventListener("hashchange", () => {
     const id = location.hash.slice(1);
-    if (id === "achievements") location.replace("/achievements");
-    else if (sectionPages.includes(id)) location.replace("/" + id);
+    if (id === "achievements") location.replace(pageUrl("achievements"));
+    else if (sectionPages.includes(id)) location.replace(pageUrl(id));
   });
 }
 
@@ -97,7 +98,7 @@ export function setupSharedNav(path) {
   onScroll();
 
   // Project pages count as "Projects"
-  const current = path.startsWith('/projects') ? '/projects' : path;
+  const current = pageUrl(path.startsWith('/projects') ? '/projects' : path);
   document.querySelectorAll('.nav a, .menu-panel a, .floatbar .pill-btn').forEach(a => {
     if (a.getAttribute('href') === current) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
   });

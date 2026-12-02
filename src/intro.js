@@ -1,3 +1,4 @@
+import { routePath } from './base.js';
 // ==========================================================
 // "Agentic build" intro: an AI agent's cursor moves around the home page and
 // places each element one by one (logo, menu, name, details, photo, cards, button).
@@ -29,8 +30,7 @@ const STEPS = [
 const CURSOR_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15 11.5-6.6 1.1 3.9 7.3-3 1.6-3.9-7.4L4 21z" fill="#0b1028" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 
 function shouldPlay() {
-  const path = location.pathname.replace(/\/+$/, '') || '/';
-  if (path !== '/') return false;
+  if (routePath() !== '/') return false;
   const forced = new URLSearchParams(location.search).has('intro');
   if (forced) return true;
   if (location.hash) return false; // arriving at a section link: go straight there

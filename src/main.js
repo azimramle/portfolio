@@ -5,6 +5,7 @@ import { findProject, renderProjectPage, initProjectPage, renderNotFound } from 
 import { renderAchievementsPage, initAchievementsPage } from './pages.js';
 import { runIntro } from './intro.js';
 import { applyAsciiBackground, asciiTrail } from './effects.js';
+import { routePath, withBase } from './base.js';
 import { sectionPages, redirectOldHash, setupSectionPage, setupHome, setupSharedNav } from './sections.js';
 
 // Simple routing:
@@ -13,7 +14,7 @@ import { sectionPages, redirectOldHash, setupSectionPage, setupHome, setupShared
 //   /about, /education, /skills, /projects, /qualities, /contact -> one section each
 //   /                 -> home page
 //   anything else     -> "page not found"
-let path = window.location.pathname.replace(/\/+$/, '') || '/';
+let path = routePath();
 const moved = redirectOldHash(path);
 if (moved) path = '/' + moved;
 const sectionId = sectionPages.find(id => path === '/' + id);
@@ -38,7 +39,7 @@ const page = route();
 if (!page.html.includes('class="floatbar"')) page.html = content.slice(0, content.indexOf('<main')) + page.html;
 
 // Put the page on screen, then start its interactions
-document.getElementById('root').innerHTML = page.html;
+document.getElementById('root').innerHTML = withBase(page.html);
 try {
   setupSharedNav(path);
   page.init();
