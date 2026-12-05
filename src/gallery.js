@@ -1,4 +1,4 @@
-import { BASE } from './base.js';
+import { imageUrl, imgAttrs, seriesNames } from './images.js';
 // ==========================================================
 // Photo slideshows (carousels) and a full-screen photo viewer.
 //
@@ -9,47 +9,15 @@ import { BASE } from './base.js';
 //   hackathon.jpeg, hackathon-2.jpg ...        (Hackathon, Achievements)
 //   deans-list.jpg, se-club.jpg, school-leadership.jpg ... (Achievements story page)
 //   cert-1.jpg, cert-2.jpg ...                 (Certificates, see certificates.js)
-// Any of .png / .jpg / .jpeg / .webp works. Slides appear in number order.
+// Then run `npm run photos` to make the web copies. Slides appear in number order.
 // ==========================================================
 
-// A fresh id per page load so swapped or removed photos always show their latest version
-const LOAD_ID = Date.now().toString(36);
-const EXT = ['jpg', 'jpeg', 'png', 'webp'];
 const MAX_SLIDES = 12;
-
-export function probe(base) {
-  return new Promise(resolve => {
-    let i = 0;
-    const next = () => {
-      if (i >= EXT.length) return resolve(null);
-      const url = `${BASE}images/${base}.${EXT[i++]}?v=${LOAD_ID}`;
-      const img = new Image();
-      img.onload = () => resolve(url);
-      img.onerror = next;
-      img.src = url;
-    };
-    next();
-  });
-}
-
-// Finds name, name-2, name-3 ... (also name-1) until one is missing.
-export async function findImages(name) {
-  const found = [];
-  const first = (await probe(name)) || (await probe(`${name}-1`));
-  if (!first) return found;
-  found.push(first);
-  for (let n = 2; n <= MAX_SLIDES; n++) {
-    const url = await probe(`${name}-${n}`);
-    if (!url) break;
-    found.push(url);
-  }
-  return found;
-}
 
 export function carouselHTML(name, { alt = '', empty = 'Photos coming soon', fit = 'cover', ratio = '4/3' } = {}) {
   return `<div class="carousel fit-${fit}" data-gallery="${name}" data-alt="${alt}" style="--ratio:${ratio}" aria-roledescription="carousel" aria-label="${alt || name} photos">
     <div class="car-viewport"><div class="car-track"></div>
-      <div class="car-empty"><span class="car-empty-icon" aria-hidden="true">▣</span><span>${empty}</span><small>Add <code>${name}.jpg</code>, <code>${name}-2.jpg</code> … to public/images</small></div>
+      <div class="car-empty"><span class="car-empty-icon" aria-hidden="true">▣</span><span>${empty}</span></div>
     </div>
     <button class="car-btn prev" type="button" aria-label="Previous photo">←</button>
     <button class="car-btn next" type="button" aria-label="Next photo">→</button>
@@ -62,16 +30,17 @@ const AUTO_MS = 4000;      // time each photo stays before sliding on
 const AUTO_PAUSE = 6000;   // wait this long after the visitor last used the carousel
 
 export function initCarousels(root = document) {
-  root.querySelectorAll('.carousel[data-gallery]').forEach(async car => {
+  root.querySelectorAll('.carousel[data-gallery]').forEach(car => {
     if (car.dataset.ready) return;
     car.dataset.ready = '1';
-    const urls = await findImages(car.dataset.gallery);
-    mountCarousel(car, urls);
+    mountCarousel(car, seriesNames(car.dataset.gallery, MAX_SLIDES));
   });
 }
 
-// Simple linear carousel: photos in a row that slide left and right
-export function mountCarousel(car, urls, { captions = [] } = {}) {
+// Simple linear carousel: photos in a row that slide left and right.
+// `names` are photo names from public/images (e.g. "utem-2").
+export function mountCarousel(car, names, { captions = [] } = {}) {
+  const urls = names.map(nm => imageUrl(nm));   // large copies, for the full-screen viewer
   const dots = car.querySelector('.car-dots');
   const count = car.querySelector('.car-count');
   const caption = car.querySelector('.car-caption');
@@ -83,7 +52,9 @@ export function mountCarousel(car, urls, { captions = [] } = {}) {
   const alt = car.dataset.alt || '';
   const altFor = i => `${alt}${n > 1 ? ` (${i + 1} of ${n})` : ''}`;
   dots.innerHTML = n > 1 ? urls.map((_, i) => `<button type="button" role="tab" aria-label="Photo ${i + 1}"></button>`).join('') : '';
-  viewport.innerHTML = `<div class="car-track">${urls.map((u, i) => `<figure class="car-slide"><button type="button" class="car-open" data-index="${i}" aria-label="View photo ${i + 1} larger"><img src="${u}" alt="${altFor(i)}" loading="lazy" draggable="false"></button></figure>`).join('')}</div>`;
+  // the slideshow shows the small copy unless the screen needs more pixels
+  const sizes = `${Math.ceil(car.getBoundingClientRect().width) || 600}px`;
+  viewport.innerHTML = `<div class="car-track">${urls.map((u, i) => `<figure class="car-slide"><button type="button" class="car-open" data-index="${i}" aria-label="View photo ${i + 1} larger"><img ${imgAttrs(names[i], sizes)} alt="${altFor(i)}" loading="lazy" decoding="async" draggable="false"></button></figure>`).join('')}</div>`;
   const track = viewport.querySelector('.car-track');
 
   let index = 0;
@@ -94,6 +65,8 @@ export function mountCarousel(car, urls, { captions = [] } = {}) {
     dots.querySelectorAll('button').forEach((d, k) => d.setAttribute('aria-selected', String(k === index)));
     count.textContent = n > 1 ? `${index + 1} / ${n}` : '';
     if (caption) caption.textContent = captions[index] || '';
+    // fetch this photo and the next one now, so sliding on never shows an empty frame
+    [index, (index + 1) % n].forEach(k => { const im = track.children[k]?.querySelector('img'); if (im) im.loading = 'eager'; });
   };
 
   const touch = () => { lastTouch = Date.now(); };

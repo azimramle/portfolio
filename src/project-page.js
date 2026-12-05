@@ -1,5 +1,5 @@
 // Renders the page for one project: /projects/<slug>
-import { projectData, illustration, projectUrl, coverFrame } from './projects.js';
+import { projectData, projectUrl, coverFrame, projectsUsing } from './projects.js';
 import { scrollToHash, loadPhotos, popIn } from './interactions.js';
 
 const ICONS = {
@@ -20,7 +20,16 @@ const ICONS = {
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
 };
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.layers}</svg>`;
-const devicon = name => name
+// A tool used in other projects too links to all of them
+function toolChip(t, p) {
+  const n = projectsUsing(t.name).length;
+  return n > 1
+    ? `<a class="tool-chip is-link" href="/projects/?tool=${encodeURIComponent(t.name)}&amp;from=${p.slug}" aria-label="${t.name}, see all ${n} projects built with it">${devicon(t.icon)}${t.name}<span class="tool-count" aria-hidden="true">${n}</span></a>`
+    : `<span class="tool-chip">${devicon(t.icon)}${t.name}</span>`;
+}
+
+const devicon = name => name && name.startsWith('/') ? `<img src="${name}" alt="">`
+  : name
   ? `<img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/${name}/${name}-original.svg" alt="">`
   : '<span class="tool-dot" aria-hidden="true">◇</span>';
 const arrow = (c = '↗') => `<span class="arrow" aria-hidden="true">${c}</span>`;
@@ -41,7 +50,6 @@ export function renderProjectPage(p) {
   const i = withPages.indexOf(p);
   const prev = withPages[(i - 1 + withPages.length) % withPages.length];
   const next = withPages[(i + 1) % withPages.length];
-  const cover = p.image ? `<img src="${p.image}" alt="${p.title} cover">` : illustration(p.shape);
   const [line1, line2] = p.titleLines || [p.title, ''];
 
   const e = p.embed;
@@ -103,7 +111,7 @@ export function renderProjectPage(p) {
           <div class="chips">${p.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
           <div class="p-ctas">${ctas}</div>
         </div>
-        ${coverFrame(p, { className: 'p-cover' })}
+        ${coverFrame(p, { className: 'p-cover', large: true })}
       </div>
     </section>
 
@@ -129,7 +137,7 @@ export function renderProjectPage(p) {
     ${(p.builtWith || []).length ? `<section class="p-section">
       <div class="wrap">
         ${sectionHead('Stack', 'Built with')}
-        <div class="tool-chips">${(p.builtWith || []).map(t => `<span class="tool-chip">${devicon(t.icon)}${t.name}</span>`).join('')}</div>
+        <div class="tool-chips">${(p.builtWith || []).map(t => toolChip(t, p)).join('')}</div>
       </div>
     </section>` : ''}
 

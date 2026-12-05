@@ -1,3 +1,4 @@
+import { imgAttrs, nameFromPath } from './images.js';
 // ==========================================================
 // All projects live here. Each one with a `slug` gets its own page at /projects/<slug>.
 //
@@ -9,7 +10,7 @@
 //   facts              : small fact row under the overview
 //   basics             : 3 "how it works" cards  { icon, title, text }
 //                        icons: gamepad, target, layers, gauge, keyboard, save, server, cpu, text, film, users, image, brush, globe, camera
-//   builtWith          : tool chips  { name, icon }  (icon = devicon name, or '' for none)
+//   builtWith          : tool chips  { name, icon }  (icon = devicon name, a path like '/icons/x.svg', or '' for none)
 //   image              : cover image (in public/images, or a full URL)
 //   photo              : instead of image: a name in public/images, e.g. 'poster-1' finds poster-1.jpg/.png
 //   fit                : 'contain' shows the whole picture (posters); default fills the frame
@@ -33,7 +34,7 @@ const allProjects = [
     desc: 'A Java client–server system that tests how well local language models pull ingredients and nutrition facts out of Malaysian cooking reel transcripts, comparing 5 models and 4 prompting techniques.',
     tags: ['Java', 'Local LLMs', 'Group project'],
     shape: 'food',
-    image: '/images/masakgram.jpg',
+    image: '/images/masakgram.webp',
     link: 'https://github.com/noraimanhakimi15/MasakGramPrompt_Group2',
     linkLabel: 'View on GitHub',
     overview: [
@@ -60,7 +61,7 @@ const allProjects = [
     desc: 'A retro take on the classic Snake game, styled like a handheld console. It has three speed modes, and the snake keeps getting faster as your score grows.',
     tags: ['JavaScript', 'Canvas', 'Arcade'],
     shape: 'kit',
-    image: '/images/snake-game.jpg',
+    image: '/images/snake-game.webp',
     link: 'https://azimramle.github.io/snake-game/',
     embed: {
       kind: 'game',
@@ -95,7 +96,7 @@ const allProjects = [
     desc: 'A web app that recognises Malaysian road signboards from a photo, using an image model our group trained with Teachable Machine.',
     tags: ['Artificial Intelligence', 'Teachable Machine', 'Group project'],
     shape: 'screen',
-    image: '/images/signboard-classifier.jpg',
+    image: '/images/signboard-classifier.webp',
     link: 'https://azimazizul.github.io/Signboard-Classifier/',
     embed: {
       kind: 'site',
@@ -129,7 +130,7 @@ const allProjects = [
     desc: 'A landing page for a mock-up cyber café management system, built by our group for the Data Communication subject and published on GitHub Pages.',
     tags: ['Web', 'Landing page', 'Group project'],
     shape: 'web',
-    image: '/images/cyber-cafe.jpg',
+    image: '/images/cyber-cafe.webp',
     link: 'https://azimazizul.github.io/CyberCafe/',
     embed: {
       kind: 'site',
@@ -185,7 +186,7 @@ const allProjects = [
       { icon: 'film', title: 'Animation', text: 'The characters and scenes were animated frame by frame in Adobe Animate.' },
       { icon: 'globe', title: 'Project site', text: 'A Carrd site presents the cast, the storyboard, behind-the-scenes and the final video on YouTube.' }
     ],
-    builtWith: [{ name: 'Adobe Animate', icon: '' }, { name: 'YouTube', icon: '' }, { name: 'Carrd', icon: '' }]
+    builtWith: [{ name: 'Adobe Animate', icon: '/icons/adobe-animate.svg' }, { name: 'YouTube', icon: '' }, { name: 'Carrd', icon: '' }]
   },
   {
     slug: 'snooze',
@@ -199,7 +200,7 @@ const allProjects = [
     desc: 'Our own product brand, created for a first-year multimedia project. We designed the visuals in Adobe Photoshop and built a promotional site for the brand and its merchandise.',
     tags: ['Adobe Photoshop', 'Branding', 'Group project'],
     shape: 'web',
-    image: '/images/snooze.jpg',
+    image: '/images/snooze.webp',
     link: 'https://azimramle.wixsite.com/snooze',
     embed: {
       kind: 'site',
@@ -276,6 +277,13 @@ const allProjects = [
   }
 ];
 
+// Does a "Built with" entry match a skill? ("Git" matches "Git & GitHub", "Java" doesn't match "JavaScript")
+const words = s => s.toLowerCase().split(/[^a-z0-9+#.]+/).filter(Boolean);
+export function usesTool(p, tool) {
+  const t = tool.toLowerCase();
+  return (p.builtWith || []).some(b => b.name.toLowerCase() === t || (!t.includes(' ') && words(b.name).includes(t)));
+}
+
 // Projects marked hidden (e.g. posters waiting for their files) are left off the site
 export const projectData = allProjects.filter(p => !p.hidden);
 
@@ -289,15 +297,21 @@ export function illustration(type) {
   return `<svg viewBox="0 0 320 180" aria-hidden="true">${shapes[type] || shapes.screen}</svg>`;
 }
 
+export const projectsUsing = tool => projectData.filter(p => usesTool(p, tool));
+
 export const projectUrl = p => `/projects/${p.slug}`;
 
 // One identical "screen" frame for every project picture (cards and project pages).
 // Optional per-project `crop: { zoom, pos }` trims margins inside a screenshot without changing the frame.
-export function coverFrame(p, { className = '', tag = 'div', href = '' } = {}) {
+export function coverFrame(p, { className = '', tag = 'div', href = '', large = false } = {}) {
   const idx = projectData.indexOf(p) + 1;
   const vars = `--zoom:${p.crop?.zoom || 1};--pos:${p.crop?.pos || 'center top'}`;
-  const photo = p.image ? '' : ` data-photo="${p.photo || `project-${idx}`}" data-alt="${p.title}"`;
-  const inner = p.image ? `<img src="${p.image}" alt="${p.title} cover">` : illustration(p.shape);
+  const photo = p.image ? '' : ` data-photo="${p.photo || `project-${idx}`}" data-alt="${p.title}" data-size="${large ? 'lg' : 'sm'}"${large ? ' data-eager' : ''}`;
+  const own = nameFromPath(p.image);   // one of our photos, or an outside picture (e.g. YouTube)
+  const load = large ? 'fetchpriority="high"' : 'loading="lazy"';
+  const inner = !p.image ? illustration(p.shape)
+    : own ? `<img ${imgAttrs(own, large ? '(max-width:900px) 92vw, 640px' : '(max-width:760px) 92vw, 560px')} alt="${p.title} cover" ${load} decoding="async">`
+    : `<img src="${p.image}" alt="${p.title} cover" ${load}>`;
   const link = href ? ` href="${href}" aria-label="Open ${p.title}"` : '';
   return `<${tag} class="frame ${className}${p.fit === 'contain' ? ' fit-contain' : ''}"${link} style="${vars}">` +
     `<span class="frame-screen"${photo}>${inner}</span></${tag}>`;

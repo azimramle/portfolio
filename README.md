@@ -25,7 +25,7 @@ Double-click `Start-Portfolio.cmd`, or open this folder in a terminal and run `n
 - `src/styles.css`: all styling
 - `src/main.js`: page routing; `src/sections.js`: section pages and the nav bar
 - `src/interactions.js`, `src/gallery.js`, `src/effects.js`, `src/intro.js`: photos, slideshows, background, intro animation
-- `public/images`: website photos (resized copies). Your full-size originals stay in `images/` (not part of the website).
+- `public/images`: website photos as .webp (large copies, plus small copies in `public/images/sm`). To add photos, drop .jpg/.png files in `public/images` and run `npm run photos` (needs ffmpeg). Your full-size originals stay in `images/` (not part of the website).
 
 ## Build for publishing
 

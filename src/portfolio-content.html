@@ -20,7 +20,7 @@
   <a href="/achievements">03 · Achievements</a>
   <a href="/skills">04 · Skills</a>
   <a href="/projects">05 · Projects</a>
-  <a href="/qualities">06 · Personal qualities</a>
+  <a href="/qualities">06 · Qualities</a>
   <a href="/contact">07 · Contact</a>
 </nav>
 
@@ -36,9 +36,7 @@
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Web, design and multimedia</li>
         </ul>
       </div>
-
-      <!-- Portrait slot: put your photo in public/images named portrait.png (or .jpg / .jpeg / .webp) and it appears here automatically. -->
-      <figure class="portrait" data-photo="portrait" data-trim data-alt="Portrait of Azim bin Ramle">
+      <figure class="portrait" data-photo="portrait" data-eager data-alt="Portrait of Azim bin Ramle">
         <div class="portrait-placeholder" aria-label="Portrait coming soon">
           <svg viewBox="0 0 200 260" aria-hidden="true"><circle cx="100" cy="88" r="44"/><path d="M18 260c0-58 37-96 82-96s82 38 82 96z"/></svg>
           <span>Photo coming soon</span>
@@ -60,9 +58,9 @@
         <div class="bracket info-card">
           <span class="label">At a glance</span>
           <div class="glance">
-            <div><span>Projects</span><b id="project-total">5</b></div>
+            <div><span>Projects</span><b id="project-total">8</b></div>
             <div><span>Skill areas</span><b>3</b></div>
-            <div><span>Awards</span><b>3</b></div>
+            <div><span>Achievements</span><b id="achievement-total">4</b></div>
           </div>
         </div>
         <a href="/projects" class="btn btn-outline">View projects <span class="arrow" aria-hidden="true">↗</span></a>
@@ -81,12 +79,8 @@
         <div class="about-copy">
           <p class="lead">I’m a final-year Bachelor of Computer Science (Software Development) with Honours (BITS) student at Universiti Teknikal Malaysia Melaka (UTeM). I enjoy learning how software works and shaping it into something clear and useful.</p>
           <p>My interest in technology began during matriculation at Kolej Matrikulasi Selangor. Since then I’ve focused on web development, design and multimedia, where code and visuals come together to make something people enjoy using.</p>
-          <p>I speak both Malay and English.</p>
         </div>
         <div class="about-cards">
-          <div class="bracket fact"><span class="label accent">Studying</span><strong>BITS (Software Development), final year, UTeM</strong></div>
-          <div class="bracket fact"><span class="label accent">Based in</span><strong>Melaka, Malaysia</strong></div>
-          <div class="bracket fact"><span class="label accent">Works across</span><strong>Web, design and multimedia</strong></div>
           <div class="bracket fact"><span class="label accent">Outside class</span><strong>Exploring new music and collecting CDs and cassettes</strong></div>
           <div class="bracket fact"><span class="label accent">Languages</span><strong>Malay · English</strong></div>
           <div class="bracket fact"><span class="label accent">Started in tech</span><strong>Matriculation, Kolej Matrikulasi Selangor</strong></div>
@@ -131,49 +125,12 @@
           <div class="edu-media" data-ratio="16/10" data-carousel="sms" data-alt="Photo of Azim at SMS Muzaffar Shah"></div>
         </article>
       </div>
-
-      <!-- CERTIFICATES: add images to public/images as cert-1.jpg, cert-2.jpg … and (optionally) titles in src/certificates.js -->
       <div class="certs" id="certificates">
         <div class="certs-head">
           <div><span class="label">Courses &amp; learning</span><h3 class="certs-title">Certificates</h3></div>
           <p>Courses and training I’ve completed alongside my degree. Click a certificate to view it larger.</p>
         </div>
         <div class="cert-grid" id="cert-grid"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ACHIEVEMENTS -->
-  <section class="section" id="achievements">
-    <div class="wrap">
-      <header class="sec-head">
-        <h2 class="sec-title">ACHIEVEMENTS</h2>
-        <div class="sec-meta"><span class="label">Awards</span><span>Leadership &amp; competitions</span></div>
-      </header>
-      <div class="bracket feature">
-        <!-- Hackathon photo: put it in public/images named hackathon.jpg (or .png / .jpeg / .webp) and it appears here automatically. -->
-        <div class="feature-photo">
-          <span class="badge">★ Director</span>
-          <div data-carousel="hackathon" data-alt="Hackathon: Battle of Coders, D’FTMK Technity 2026" data-fit="contain"></div>
-        </div>
-        <div class="feature-body">
-          <span class="label">Event leadership</span>
-          <h3 class="feature-title">HACKATHON DIRECTOR</h3>
-          <p class="feature-sub">BATTLE OF CODERS</p>
-          <p>I was the Director of Hackathon: Battle of Coders, part of D’FTMK Technity 2026 at UTeM’s Faculty of Information and Communication Technology, and received a Certificate of Appreciation for it.</p>
-          <dl class="feature-details">
-            <div><dt>Event</dt><dd>D’FTMK Technity 2026, UTeM</dd></div>
-            <div><dt>Date</dt><dd>2026</dd></div>
-            <div><dt>Role</dt><dd>Director</dd></div>
-          </dl>
-          <div class="chips"><span class="chip">Leadership</span><span class="chip">Event planning</span><span class="chip">Teamwork</span></div>
-          <a href="/achievements#hackathon" class="btn btn-solid">Read the story <span class="arrow" aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-      <div class="award-row">
-        <a class="bracket award" href="/achievements#deans-list"><span class="label">Academic award</span><h3>Dean’s List</h3><p>Every semester since Semester 1 at UTeM.</p><span class="award-more">Read more <span class="arrow" aria-hidden="true">→</span></span></a>
-        <a class="bracket award" href="/achievements#se-club"><span class="label">Leadership</span><h3>Board member</h3><p>Software Engineering Club, 2025.</p><span class="award-more">Read more <span class="arrow" aria-hidden="true">→</span></span></a>
-        <a class="bracket award" href="/achievements#school"><span class="label">School</span><h3>Prefect &amp; rugby player</h3><p>Sekolah Menengah Sains Muzaffar Shah, Melaka.</p><span class="award-more">Read more <span class="arrow" aria-hidden="true">→</span></span></a>
       </div>
     </div>
   </section>
@@ -195,6 +152,7 @@
             <span class="tool-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/laravel/laravel-original.svg" alt="">Laravel</span>
             <span class="tool-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/html5/html5-original.svg" alt="">HTML</span>
             <span class="tool-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/css3/css3-original.svg" alt="">CSS</span>
+            <span class="tool-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/javascript/javascript-original.svg" alt="">JavaScript</span>
             <span class="tool-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/mysql/mysql-original.svg" alt="">MySQL</span>
             <span class="tool-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/cplusplus/cplusplus-original.svg" alt="">C++</span>
             <span class="tool-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/kotlin/kotlin-original.svg" alt="">Kotlin</span>
@@ -209,6 +167,7 @@
             <span class="tool-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/figma/figma-original.svg" alt="">Figma</span>
             <span class="tool-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/canva/canva-original.svg" alt="">Canva</span>
             <span class="tool-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/photoshop/photoshop-original.svg" alt="">Adobe Photoshop</span>
+            <span class="tool-chip"><img src="/icons/adobe-animate.svg" alt="">Adobe Animate</span>
           </div>
         </article>
         <article class="bracket skill-card">
@@ -220,7 +179,6 @@
             <span class="tool-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/git/git-original.svg" alt="">Git</span>
             <span class="tool-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/github/github-original.svg" alt="">GitHub</span>
             <span class="tool-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/androidstudio/androidstudio-original.svg" alt="">Android Studio</span>
-            <span class="tool-chip"><span class="tool-dot" aria-hidden="true">▤</span>Notepad</span>
           </div>
         </article>
       </div>
@@ -248,8 +206,8 @@
   <section class="section" id="qualities">
     <div class="wrap">
       <header class="sec-head">
-        <h2 class="sec-title">HOW I WORK</h2>
-        <div class="sec-meta"><span class="label">Personal qualities</span><span>6 strengths</span></div>
+        <h2 class="sec-title">QUALITIES</h2>
+        <div class="sec-meta"><span class="label">How I work</span><span>6 strengths</span></div>
       </header>
       <div class="quality-grid">
         <article class="bracket quality"><span class="label">01</span><h3>Attention to detail</h3><p>I check the small things before they become bigger problems.</p><p class="q-example"><span>For example</span>In MasakGram Prompt, every model answer was checked field by field against hand-labelled results, where one wrong ingredient or unit counted as a miss.</p></article>
@@ -266,7 +224,7 @@
   <section class="section dark" id="contact">
     <div class="wrap">
       <header class="sec-head">
-        <h2 class="sec-title">LET’S CONNECT</h2>
+        <h2 class="sec-title">CONTACT</h2>
         <div class="sec-meta"><span class="label accent">Get in touch</span><span>Open to internships in 2027</span></div>
       </header>
       <div class="contact">

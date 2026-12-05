@@ -13,7 +13,7 @@ export const pageOrder = [
   { id: 'achievements', title: 'Achievements', href: '/achievements' },
   { id: 'skills', title: 'Skills', href: '/skills' },
   { id: 'projects', title: 'Projects', href: '/projects' },
-  { id: 'qualities', title: 'Personal qualities', href: '/qualities' },
+  { id: 'qualities', title: 'Qualities', href: '/qualities' },
   { id: 'contact', title: 'Contact', href: '/contact' }
 ];
 

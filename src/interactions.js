@@ -1,9 +1,11 @@
 // Behaviour for the home page and the section pages (/about, /projects ...).
 // Each part only runs if its section is on the current page.
-import { projectData, projectUrl, coverFrame } from './projects.js';
-import { carouselHTML, initCarousels, probe, mountCarousel } from './gallery.js';
+import { projectData, projectUrl, coverFrame, projectsUsing } from './projects.js';
+import { achievements } from './achievements.js';
+import { carouselHTML, initCarousels, mountCarousel } from './gallery.js';
+import { hasImage, imageUrl, seriesNames } from './images.js';
 import { certificates } from './certificates.js';
-import { BASE, withBase } from './base.js';
+import { withBase, pageUrl } from './base.js';
 import { WEB3FORMS_KEY, CONTACT_EMAIL } from './contact-config.js';
 
 // Turn every <div data-carousel="name"> placeholder into a slideshow
@@ -15,75 +17,41 @@ function mountCarousels(root = document) {
 }
 
 // Certificates grid: cert-1, cert-2 ... in public/images, titles from certificates.js
-async function renderCertificates() {
+function renderCertificates() {
   const grid = document.querySelector('#cert-grid');
   if (!grid) return;
-  const found = [];
-  for (let n = 1; n <= 40; n++) {
-    const url = await probe(`cert-${n}`);
-    if (!url) break;
-    const info = certificates.find(c => c.file === `cert-${n}`) || {};
-    found.push({ url, title: info.title || 'Certificate', issuer: info.issuer || '', date: info.date || '' });
-  }
+  const found = seriesNames('cert').map(name => {
+    const info = certificates.find(c => c.file === name) || {};
+    return { name, title: info.title || 'Certificate', issuer: info.issuer || '', date: info.date || '' };
+  });
   if (!found.length) {
-    grid.innerHTML = `<div class="cert-empty"><span aria-hidden="true">＋</span><strong>Certificates coming soon</strong><small>Add <code>cert-1.jpg</code>, <code>cert-2.jpg</code> … to public/images</small></div>`;
+    grid.innerHTML = `<div class="cert-empty"><span aria-hidden="true">＋</span><strong>Certificates coming soon</strong></div>`;
     return;
   }
   // Certificates use the same slideshow as the photos
   grid.innerHTML = carouselHTML('certificates', { alt: 'Certificate', fit: 'contain', ratio: '16/9' });
   const car = grid.querySelector('.carousel');
   car.dataset.ready = '1';
-  mountCarousel(car, found.map(c => c.url), { captions: found.map(c => [c.title, c.issuer, c.date].filter(Boolean).join(' · ')) });
+  mountCarousel(car, found.map(c => c.name), { captions: found.map(c => [c.title, c.issuer, c.date].filter(Boolean).join(' · ')) });
 }
 
-// Photos: any element with data-photo="name" shows /images/name.(png|jpg|jpeg|webp)
-// from the public/images folder if that file exists; otherwise its placeholder stays.
-const PHOTO_LOAD_ID = Date.now().toString(36);   // always fetch the latest photo files
-const PHOTO_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'];
-
-function trimTransparent(img) {
-  try {
-    const c = document.createElement('canvas');
-    c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const ctx = c.getContext('2d');
-    ctx.drawImage(img, 0, 0);
-    const { data, width, height } = ctx.getImageData(0, 0, c.width, c.height);
-    let top = height, left = width, right = -1, bottom = -1;
-    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-      if (data[(y * width + x) * 4 + 3] > 12) {
-        if (x < left) left = x; if (x > right) right = x;
-        if (y < top) top = y; if (y > bottom) bottom = y;
-      }
-    }
-    if (right < 0 || (right - left + 1 === width && bottom - top + 1 === height)) return null;
-    const out = document.createElement('canvas');
-    out.width = right - left + 1; out.height = bottom - top + 1;
-    out.getContext('2d').drawImage(c, left, top, out.width, out.height, 0, 0, out.width, out.height);
-    return out.toDataURL('image/png');
-  } catch { return null; }
-}
+// Photos: any element with data-photo="name" shows that photo from public/images
+// (data-size="sm" uses the small copy); otherwise its placeholder stays.
 export function loadPhotos(root = document) {
   root.querySelectorAll('[data-photo]').forEach(slot => {
     const name = slot.dataset.photo;
-    const tryNext = i => {
-      if (i >= PHOTO_EXTENSIONS.length) return;
-      const img = new Image();
-      img.onload = () => {
-        img.alt = slot.dataset.alt || '';
-        // data-trim: cut away fully transparent margins (e.g. a cut-out portrait) so the person fills the frame
-        if ('trim' in slot.dataset && !img.dataset.trimmed) {
-          const trimmed = trimTransparent(img);
-          if (trimmed) { img.dataset.trimmed = '1'; img.src = trimmed; return; }
-        }
-        // Keep any badge (e.g. the "Director" label); replace only the placeholder / illustration.
-        slot.querySelectorAll('.portrait-placeholder,.photo-placeholder,svg').forEach(el => el.remove());
-        slot.appendChild(img);
-        slot.classList.add('has-photo');
-      };
-      img.onerror = () => tryNext(i + 1);
-      img.src = `${BASE}images/${name}.${PHOTO_EXTENSIONS[i]}?v=${PHOTO_LOAD_ID}`;
+    if (!hasImage(name) || slot.classList.contains('has-photo')) return;
+    const img = new Image();
+    img.alt = slot.dataset.alt || '';
+    img.decoding = 'async';
+    if ('eager' in slot.dataset) img.fetchPriority = 'high'; else img.loading = 'lazy';
+    img.onload = () => {
+      // Keep any badge (e.g. the "Director" label); replace only the placeholder / illustration.
+      slot.querySelectorAll('.portrait-placeholder,.photo-placeholder,svg').forEach(el => el.remove());
+      slot.classList.add('has-photo');
     };
-    tryNext(0);
+    img.src = imageUrl(name, slot.dataset.size || 'lg');
+    slot.appendChild(img);
   });
 }
 
@@ -131,6 +99,9 @@ export function initInteractions() {
   renderCertificates();
   const total = document.querySelector('#project-total');
   if (total) total.textContent = projectData.length;
+  const achTotal = document.querySelector('#achievement-total');
+  if (achTotal) achTotal.textContent = achievements.length;
+  linkSkills();
   initProjectsGrid();
   initContactForm();
 
@@ -145,15 +116,68 @@ export function initInteractions() {
   scrollToHash();
 }
 
+// Skills page: a skill used in any project becomes a link to those projects
+function linkSkills() {
+  document.querySelectorAll('#skills .tool-chip').forEach(chip => {
+    const name = [...chip.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();   // text only, not the icon
+    const n = projectsUsing(name).length;
+    if (!n) return;
+    const a = document.createElement('a');
+    a.className = 'tool-chip is-link';
+    a.href = `${pageUrl('/projects/')}?tool=${encodeURIComponent(name)}&from=skills`;
+    a.innerHTML = chip.innerHTML + `<span class="tool-count" aria-hidden="true">${n}</span>`;
+    a.setAttribute('aria-label', `${name}, see ${n} project${n > 1 ? 's' : ''} built with it`);
+    chip.replaceWith(a);
+  });
+}
+
 // Projects page: filter buttons + project cards
 function initProjectsGrid() {
   const grid = document.querySelector('#project-grid');
   const count = document.querySelector('#count');
   if (!grid) return;
 
+  // /projects?tool=Java shows only the projects built with that tool (from the Skills page)
+  const params = new URLSearchParams(location.search);
+  let tool = params.get('tool');
+  const from = params.get('from');   // "skills", or the project page the visitor came from
+  const crumbs = document.querySelector('#projects .section-crumb ol');
+  const plainCrumbs = crumbs?.innerHTML;
+  // Breadcrumb shows the way the visitor got here, e.g. Home / Skills / JavaScript projects
+  function toolCrumbs() {
+    if (!crumbs) return;
+    if (!tool) { crumbs.innerHTML = plainCrumbs; return; }
+    const fromProject = projectData.find(p => p.slug === from);
+    const trail = [['Home', pageUrl('/')]];
+    if (from === 'skills') trail.push(['Skills', pageUrl('/skills')]);
+    else {
+      trail.push(['Projects', pageUrl('/projects')]);
+      if (fromProject) trail.push([fromProject.title, pageUrl(projectUrl(fromProject))]);
+    }
+    crumbs.replaceChildren(...trail.map(([text, href]) => {
+      const li = document.createElement('li'), a = document.createElement('a');
+      a.href = href; a.textContent = text; li.append(a); return li;
+    }));
+    const li = document.createElement('li'), cur = document.createElement('span');
+    cur.setAttribute('aria-current', 'page'); cur.textContent = `${tool} projects`;
+    li.append(cur); crumbs.append(li);
+  }
+  const note = document.createElement('p');
+  note.className = 'tool-filter';
+  note.setAttribute('aria-live', 'polite');
+  grid.before(note);
+
   function renderProjects(filter = 'All') {
-    const items = projectData.filter(p => filter === 'All' || p.type === filter);
+    const items = tool ? projectsUsing(tool) : projectData.filter(p => filter === 'All' || p.type === filter);
     count.textContent = `Showing ${items.length} of ${projectData.length}`;
+    note.hidden = !tool;
+    toolCrumbs();
+    if (tool) {
+      note.innerHTML = `<span>Projects built with <strong></strong></span><button type="button" class="tool-filter-clear">Show all projects <span aria-hidden="true">×</span></button>`;
+      note.querySelector('strong').textContent = tool;
+      note.querySelector('button').addEventListener('click', () => pickFilter(document.querySelector('[data-filter="All"]')));
+      document.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    }
     grid.innerHTML = withBase(items.map(projectCard).join(''));
     loadPhotos(grid);
     popIn(grid);
@@ -164,11 +188,13 @@ function initProjectsGrid() {
     if (b.dataset.filter !== 'All' && !projectData.some(p => p.type === b.dataset.filter)) b.remove();
   });
 
-  document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => {
+  function pickFilter(b) {
+    if (tool) { tool = null; history.replaceState(null, '', location.pathname); }
     document.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', 'false'));
     b.setAttribute('aria-pressed', 'true');
     renderProjects(b.dataset.filter);
-  }));
+  }
+  document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => pickFilter(b)));
 }
 
 // Contact form: sends through Web3Forms when a key is set (contact-config.js),
